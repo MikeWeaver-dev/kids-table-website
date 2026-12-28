@@ -106,7 +106,7 @@ git push                         # if on a branch, open a PR; if on main, deploy
 | Logo, favicon, images used in copy | `public/images/` |
 
 ### Adding a news post
-Open `src/data/news.js`. Posts live in the `posts` array in reverse-chronological order (newest first). Copy an existing post object as a template:
+Open `src/data/news.js`. Posts live in the `posts` array. Copy an existing post object as a template:
 
 ```js
 {
@@ -128,7 +128,7 @@ Open `src/data/news.js`. Posts live in the `posts` array in reverse-chronologica
 }
 ```
 
-The first post in the array is rendered as the featured post. The rest appear in a two-column grid below.
+The first post in the array is rendered as the featured post. The rest appear in the order listed, in a slowly scrolling row below (`src/components/NewsCarousel.jsx`).
 
 ### Swapping hero carousel photos
 Edit the `images` array in `src/components/HeroCarousel.jsx`:

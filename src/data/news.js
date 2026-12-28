@@ -1,5 +1,5 @@
 // Edit these as needed. Keep tone conversational — the band is writing to fans.
-// New posts go at the top of the array.
+// The first post is the big featured one (3AM Club for now). The rest show in the order listed here.
 
 export const posts = [
   {
@@ -24,6 +24,24 @@ export const posts = [
     ],
   },
   {
+    id: 'life-on-jupiter-review',
+    kind: 'Press',
+    date: '2026-12-09',
+    title: 'Life on Jupiter reviewed 3AM Club',
+    excerpt:
+      "They wrote about all nine songs and said our musical chemistry is 'off the charts.'",
+    image: '/images/band-wide.jpg',
+    imageAlt: 'All six members of Kids Table in a narrow hallway',
+    body: [
+      "Del Hendrick at Life on Jupiter Magazine spent some real time with 3AM Club and went through the whole record, song by song.",
+      "The review says we 'possess a musical chemistry that is off the charts' and calls 3AM Club 'an eternally relevant album.' It also says 'The Glow' is one 'you will feel in your chest.'",
+      "There are a few of our favorite tour memories in there too, plus a little news from BT: 'We are getting back in the studio and starting the songwriting process again.'",
+    ],
+    links: [
+      { label: 'Life on Jupiter: 3AM Club review', href: 'https://www.lifeonjupitermag.com/articles/review-kids-table-3am-club' },
+    ],
+  },
+  {
     id: 'southeast-tour-recap',
     kind: 'Tour',
     date: '2026-10-01',
@@ -42,10 +60,28 @@ export const posts = [
     ],
   },
   {
+    id: 'pleaser-magazine-feature',
+    kind: 'Press',
+    date: '2026-06-19',
+    title: 'We sat down with Pleaser Magazine',
+    excerpt:
+      "Pleaser caught up with us right before our first New York City show and called us 'your next favorite indie band.'",
+    image: '/images/band-live-crowd.jpg',
+    imageAlt: 'Kids Table on stage in front of a packed crowd',
+    body: [
+      "Right before our first ever New York City show, at Berlin on the Lower East Side, we sat down with Katie Cerulle from Pleaser Magazine.",
+      "We talked about how the band came together, Amy's first go at songwriting, and why playing live is still our favorite part of all this.",
+      "Amy summed it up best: 'We started as a group of friends who wanted to play music together, and that's what we still are at the end of the day.'",
+    ],
+    links: [
+      { label: 'Pleaser Magazine: Feature', href: 'https://www.pleasermagazine.com/features/gather-round-for-a-sit-down-with-kids-table' },
+    ],
+  },
+  {
     id: 'press-roundup',
     kind: 'Press',
     date: '2026-09-23',
-    title: 'A few people have been writing about us',
+    title: 'A few other people have been writing about us',
     excerpt:
       'A quick roundup of interviews and reviews from Off the Record Press, DC Music Review, Dork Magazine, and more.',
     image: '/images/band-studio.jpg',
