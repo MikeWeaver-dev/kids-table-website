@@ -12,9 +12,9 @@ import TikTokEmbed from './TikTokEmbed.jsx'
 // The trade-off: every visitor downloads the feed, even if they never open
 // /socials. That was a deliberate call by the band.
 //
-// TikTok's script reveals its iframe as soon as it loads, even when what
-// loaded is a raw error page (e.g. a 503 "overload-protect triggered" when
-// TikTok throttles). A working feed always posts its height to the page, so
+// TikTok sometimes answers with a raw error page (e.g. a 429 "ratelimit
+// triggered" or a 503 when it throttles), and the iframe's load event fires
+// for those too. A working feed always posts its height to the page, so
 // the feed stays invisible until that message arrives (status 'ready'). If it
 // never does, status becomes 'failed' and /socials shows a fallback instead;
 // opening /socials after a failure retries once.
@@ -79,7 +79,18 @@ export function TikTokFeedProvider({ username, children }) {
   const [height, setHeight] = useState(0)
   const [status, setStatus] = useState('idle') // idle | loading | ready | failed
   const [attempt, setAttempt] = useState(1)
+  const [frameHeight, setFrameHeight] = useState(0)
   const hostRef = useRef(null)
+  const frameRef = useRef(null)
+  const failTimer = useRef(0)
+
+  const failIn = (ms) => {
+    window.clearTimeout(failTimer.current)
+    failTimer.current = window.setTimeout(
+      () => setStatus((s) => (s === 'ready' ? s : 'failed')),
+      ms
+    )
+  }
 
   useEffect(() => {
     if (started) return
@@ -102,43 +113,30 @@ export function TikTokFeedProvider({ username, children }) {
   useEffect(() => {
     if (!started) return
     setStatus('loading')
-    const host = hostRef.current
-    let failTimer
-    const failIn = (ms) => {
-      window.clearTimeout(failTimer)
-      failTimer = window.setTimeout(() => setStatus((s) => (s === 'ready' ? s : 'failed')), ms)
-    }
+    setFrameHeight(0)
     const onMessage = (e) => {
-      if (e.origin !== TIKTOK_ORIGIN || typeof e.data !== 'string') return
+      if (e.origin !== TIKTOK_ORIGIN || e.source !== frameRef.current?.contentWindow) return
       let data
       try {
         data = JSON.parse(e.data)
       } catch {
         return
       }
-      if (String(data?.signalSource).includes('__tt_embed__') && data.height > 0) {
-        window.clearTimeout(failTimer)
+      if (!String(data?.signalSource).includes('__tt_embed__')) return
+      if (data.height > 0) {
+        window.clearTimeout(failTimer.current)
+        setFrameHeight(Number(data.height))
         setStatus('ready')
+      } else if (/^https?:\/\//i.test(data.link)) {
+        // Taps on the feed's links are handed to us to open.
+        window.open(data.link, '_blank', 'noopener')
       }
     }
-    // An error page loads quickly but never posts its height.
-    const watchIframe = () => {
-      const frame = host.querySelector('iframe')
-      if (frame && !frame.dataset.watched) {
-        frame.dataset.watched = '1'
-        frame.addEventListener('load', () => failIn(READY_GRACE_MS))
-      }
-    }
-    const mo = new MutationObserver(watchIframe)
-    mo.observe(host, { childList: true, subtree: true })
     window.addEventListener('message', onMessage)
-    // TikTokEmbed's effect (a child, so it already ran) injected the script.
-    document.getElementById('tiktok-embed-script')?.addEventListener('error', () => failIn(0))
     failIn(30000)
     return () => {
-      mo.disconnect()
       window.removeEventListener('message', onMessage)
-      window.clearTimeout(failTimer)
+      window.clearTimeout(failTimer.current)
     }
   }, [started, attempt])
 
@@ -218,7 +216,16 @@ export function TikTokFeedProvider({ username, children }) {
               }
         }
       >
-        {started && <TikTokEmbed key={attempt} username={username} />}
+        {started && (
+          <TikTokEmbed
+            key={attempt}
+            ref={frameRef}
+            username={username}
+            height={frameHeight}
+            // An error page loads too, but never posts its height.
+            onLoad={() => status !== 'ready' && failIn(READY_GRACE_MS)}
+          />
+        )}
       </div>
     </FeedContext.Provider>
   )

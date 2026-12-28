@@ -1,40 +1,38 @@
-import { useEffect } from 'react'
+import { forwardRef } from 'react'
 
-// Standalone TikTok creator-feed embed.
+// TikTok creator feed.
 //
-// TikTok's embed.js scans the page for `.tiktok-embed` blockquotes AT SCRIPT
-// LOAD TIME and replaces them with iframes. In a React SPA that mounts
-// blockquotes after script execution, we have to re-inject the script to
-// trigger reprocessing. Removing the previous tag and appending a fresh one is
-// the standard workaround.
-export default function TikTokEmbed({ username, className = '' }) {
-  useEffect(() => {
-    const id = 'tiktok-embed-script'
-    document.getElementById(id)?.remove()
-    const script = document.createElement('script')
-    script.id = id
-    script.src = 'https://www.tiktok.com/embed.js'
-    script.async = true
-    document.body.appendChild(script)
-  }, [username])
-
+// This is the same iframe TikTok's embed.js would create. We build it ourselves
+// because embed.js broke in December 2026: it loads its helper files from a
+// TikTok server that returns 404, so the feed never appeared.
+// The page inside reports its height through postMessage; TikTokFeed.jsx
+// listens for that and passes it back in.
+const TikTokEmbed = forwardRef(function TikTokEmbed({ username, height, onLoad }, ref) {
+  const params = new URLSearchParams({
+    lang: navigator.language || 'en-US',
+    // Origin only: if this changed with the route, the iframe would reload.
+    referrer: window.location.origin,
+  })
   return (
-    <blockquote
-      className={`tiktok-embed ${className}`}
-      cite={`https://www.tiktok.com/@${username}`}
-      data-unique-id={username}
-      data-embed-type="creator"
-      style={{ maxWidth: 780, minWidth: 288, margin: '0 auto' }}
-    >
-      <section>
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href={`https://www.tiktok.com/@${username}?refer=creator_embed`}
-        >
-          @{username}
-        </a>
-      </section>
-    </blockquote>
+    <iframe
+      ref={ref}
+      // TikTok's page echoes this name back in every message it sends.
+      name={`__tt_embed__v${username}`}
+      title={`@${username} on TikTok`}
+      src={`https://www.tiktok.com/embed/@${username}?${params}`}
+      sandbox="allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation allow-same-origin"
+      onLoad={onLoad}
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: 780,
+        minWidth: 288,
+        height: height || 600,
+        margin: '0 auto',
+        border: 0,
+      }}
+    />
   )
-}
+})
+
+export default TikTokEmbed
