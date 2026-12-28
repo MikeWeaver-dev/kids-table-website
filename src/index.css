@@ -49,3 +49,23 @@
     font-size: 16px !important;
   }
 }
+
+/* News page: sideways-scrolling row, fading out at the screen edges */
+.news-carousel {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.news-carousel::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-carousel {
+    scrollbar-width: thin;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .news-carousel::-webkit-scrollbar {
+    display: block;
+  }
+}

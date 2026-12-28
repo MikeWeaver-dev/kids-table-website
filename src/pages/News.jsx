@@ -1,31 +1,35 @@
 import { Link } from 'react-router-dom'
+import NewsCarousel from '../components/NewsCarousel.jsx'
 import { posts } from '../data/news.js'
 
 const dateFmt = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
   year: 'numeric',
+  timeZone: 'UTC', // post dates have no time, so don't shift them to the day before
 })
 
+const [featured, ...rest] = posts
+
 export default function News() {
-  const [featured, ...rest] = posts
   return (
-    <section className="max-w-6xl mx-auto px-5 md:px-8 py-12 md:py-20">
-      <header className="mb-10 md:mb-14">
-        <p className="font-mono text-xs uppercase tracking-widest text-rust">The latest</p>
-        <h1 className="mt-3 font-display font-black text-5xl md:text-7xl tracking-tightest leading-[0.95]">
-          News
-          <span className="italic font-light"> &amp; notes.</span>
-        </h1>
-      </header>
+    <section className="py-12 md:py-20">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <header className="mb-10 md:mb-14">
+          <p className="font-mono text-xs uppercase tracking-widest text-rust">The latest</p>
+          <h1 className="mt-3 font-display font-black text-5xl md:text-7xl tracking-tightest leading-[0.95]">
+            News
+            <span className="italic font-light"> &amp; notes.</span>
+          </h1>
+        </header>
 
-      {featured && <FeaturedPost post={featured} />}
-
-      <div className="mt-16 md:mt-20 grid md:grid-cols-2 gap-10 md:gap-14">
-        {rest.map((post) => (
-          <SecondaryPost key={post.id} post={post} />
-        ))}
+        {featured && <FeaturedPost post={featured} />}
       </div>
+
+      <NewsCarousel
+        posts={rest}
+        renderPost={(post, props) => <SecondaryPost post={post} {...props} />}
+      />
     </section>
   )
 }
@@ -89,7 +93,7 @@ function FeaturedPost({ post }) {
   )
 }
 
-function SecondaryPost({ post }) {
+function SecondaryPost({ post, open, onToggle, tabIndex }) {
   return (
     <article className="border-t border-ink/10 pt-8">
       <div className="aspect-[16/10] overflow-hidden bg-ink/5 mb-5">
@@ -112,8 +116,15 @@ function SecondaryPost({ post }) {
       </h2>
       <p className="mt-3 text-ink/70 leading-relaxed">{post.excerpt}</p>
       {post.body?.length > 0 && (
-        <details className="mt-4 group">
-          <summary className="cursor-pointer font-mono text-xs uppercase tracking-widest text-rust list-none inline-flex items-center gap-1">
+        <details className="mt-4 group" open={open}>
+          <summary
+            tabIndex={tabIndex}
+            onClick={(e) => {
+              e.preventDefault()
+              onToggle()
+            }}
+            className="cursor-pointer font-mono text-xs uppercase tracking-widest text-rust list-none inline-flex items-center gap-1"
+          >
             <span>Read more</span>
             <span className="transition-transform group-open:rotate-90">→</span>
           </summary>
@@ -131,6 +142,7 @@ function SecondaryPost({ post }) {
               <Link
                 key={link.label}
                 to={link.href}
+                tabIndex={tabIndex}
                 className="text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-rust hover:text-rust"
               >
                 {link.label} →
@@ -139,6 +151,7 @@ function SecondaryPost({ post }) {
               <a
                 key={link.label}
                 href={link.href}
+                tabIndex={tabIndex}
                 target="_blank"
                 rel="noreferrer"
                 className="text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-rust hover:text-rust"
